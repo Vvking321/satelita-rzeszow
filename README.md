@@ -27,7 +27,7 @@ jest tylko oknem z przyciskami. Zakładki:
 |---|---|
 | Dane | „Pobierz nowe zdjęcia z katalogu”, „Sprawdź chmury nad miastem”, statystyki dostępności |
 | Przeglądarka zdjęć | wybrać dzień → „Pobierz i przeanalizuj” → zdjęcie, mapa NDVI/NDBI/NDWI, maska chmur |
-| Zieleń w czasie | „Przelicz NDVI dla nowych zdjęć”, wykresy w czasie i sezonowości, tabela + CSV |
+| Zmiany w czasie | „Przelicz NDVI/NDBI/NDWI dla nowych zdjęć”, wykresy w czasie i sezonowości, tabela + CSV |
 | Zmiany zabudowy | wybór lat, „Zbuduj obraz lata i porównaj”, suwak przed/po, mapa nowej zabudowy, próg do regulacji |
 
 Pod każdą zakładką jest okienko „Jak to działa?”, a w panelu bocznym legenda wskaźników.
@@ -97,7 +97,7 @@ satelita_rzeszow/
 │       ├── tab.py                   ← Tab (klasa bazowa) + ProgressBar (pasek postępu)
 │       ├── data_tab.py              ← DataTab: „Dane”
 │       ├── scene_browser_tab.py     ← SceneBrowserTab: „Przeglądarka zdjęć”
-│       ├── trend_tab.py             ← TrendTab: „Zieleń w czasie”
+│       ├── trend_tab.py             ← TrendTab: „Zmiany w czasie”
 │       └── changes_tab.py           ← ChangesTab: „Zmiany zabudowy”
 │
 ├── model/                           ← "rzeczowniki" projektu

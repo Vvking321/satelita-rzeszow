@@ -39,7 +39,7 @@ class SceneBrowserTab(Tab):
         c4.metric("Brak danych", f"{raster.no_data_percent:.1f}%")
         if raster.clear_percent < self.project.min_valid_percent:
             st.warning(f"Widać tylko {raster.clear_percent:.0f}% obszaru (np. przez śnieg) — to zdjęcie "
-                       f"jest pomijane w analizie zieleni w czasie (wymagane ≥ "
+                       f"jest pomijane w analizie zmian w czasie (wymagane ≥ "
                        f"{self.project.min_valid_percent:.0f}%).")
 
         c5, c6, _, _ = st.columns(4)
@@ -73,7 +73,7 @@ class SceneBrowserTab(Tab):
             "**NDBI** pokazuje zabudowę, **NDWI** wodę. Szare piksele są niewidoczne (chmury, śnieg, brak danych).\n\n"
             "**Chmury a śnieg:** lista dni i zakładka „Dane” oceniają zdjęcie po chmurach. Śnieg liczony jest "
             "osobno — zakrywa roślinność, więc zdjęcia, na których widać mniej niż 70% obszaru, "
-            "nie trafiają do analizy zieleni w czasie. "
+            "nie trafiają do analizy zmian w czasie. "
             "Klasy: `NDVI`, `NDBI`, `NDWI` (dziedziczą po `SpectralIndex`).")
 
     def _label(self, scene) -> str:

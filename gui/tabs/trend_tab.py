@@ -1,4 +1,4 @@
-"""Zakładka "Zieleń w czasie": wskaźnik (NDVI/NDBI/NDWI) dla wszystkich zdjęć + wykresy."""
+"""Zakładka "Zmiany w czasie": wskaźnik (NDVI/NDBI/NDWI) dla wszystkich zdjęć + wykresy."""
 import streamlit as st
 
 from gui.index_legend import IndexLegend
@@ -7,7 +7,7 @@ from indices.factory import AVAILABLE_INDICES, create_index
 
 
 class TrendTab(Tab):
-    title = "Zieleń w czasie"
+    title = "Zmiany w czasie"
 
     def render(self) -> None:
         index_name = st.radio("Wskaźnik", list(AVAILABLE_INDICES), horizontal=True,

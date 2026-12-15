@@ -115,7 +115,7 @@ class SatelliteProject:
         visible = values[np.isfinite(values)]
         return float(visible.mean()) if visible.size else None
 
-    # --- Zakładka "Zieleń w czasie" -------------------------------------------
+    # --- Zakładka "Zmiany w czasie" -------------------------------------------
     def compute_index(self, index_name: str, progress: ProgressCallback = print_progress) -> int:
         """Przycisk "Przelicz": wskaźnik dla zdjęć, które go jeszcze nie mają."""
         with self._repository() as repo:
