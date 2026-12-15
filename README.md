@@ -36,19 +36,19 @@ Pod każdą zakładką jest okienko „Jak to działa?”, a w panelu bocznym le
 
 ```bash
 
-python main.py dostepnosc                 # etap 1: lista zdjęć z katalogu + statystyki
+python main.py dostepnosc                 # lista zdjęć z katalogu + statystyki
 python main.py dostepnosc --offline       #         to samo, tylko z danych w bazie
-python main.py chmury --limit 5           # etap 2: zachmurzenie nad Rzeszowem (próba na 5 scenach)
+python main.py chmury --limit 5           # zachmurzenie nad Rzeszowem (próba na 5 scenach)
 python main.py chmury                     #         wszystkie sceny (jednorazowo, ok. 15–25 min)
-python main.py zdjecie                    # etap 2: wycinek najnowszej użytecznej sceny jako obraz
+python main.py zdjecie                    # wycinek najnowszej użytecznej sceny jako obraz
 python main.py zdjecie --date 2025-09-14  #         wycinek z konkretnego dnia
-python main.py indeks --index ndvi --limit 5   # etap 3: NDVI w czasie (próba na 5 scenach)
+python main.py indeks --index ndvi --limit 5   # NDVI w czasie (próba na 5 scenach)
 python main.py indeks --index ndvi        #         wszystkie użyteczne sceny + wykresy
 python main.py indeks --index ndvi --offline   #    tylko wykresy z danych w bazie
 python main.py indeks --index ndvi --od-nowa   #    usuń stare wyniki i policz wszystko od nowa
 python main.py indeks --index ndwi --daty 2022-03-17,2022-10-08   # przelicz tylko wybrane dni
 python main.py mapa --index ndvi --date 2026-08-16   # mapa wskaźnika dla jednej sceny
-python main.py zmiany --przed 2018 --po 2026   # etap 4: nowa zabudowa (analiza C)
+python main.py zmiany --przed 2018 --po 2026   # nowa zabudowa
 
 python -m unittest discover tests         # testy (nie wymagają internetu)
 ```
@@ -127,9 +127,9 @@ satelita_rzeszow/
 │   └── factory.py                   ← wybór wskaźnika po nazwie
 │
 ├── analysis/
-│   ├── index_time_series.py         ← IndexTimeSeriesAnalyzer: wskaźnik w czasie (analiza B)
+│   ├── index_time_series.py         ← IndexTimeSeriesAnalyzer: wskaźnik w czasie
 │   ├── season_composite.py          ← SeasonCompositeBuilder: obraz lata z wielu zdjęć
-│   └── change_detector.py           ← BuiltUpClassifier, ChangeDetector: nowa zabudowa (analiza C)
+│   └── change_detector.py           ← BuiltUpClassifier, ChangeDetector: nowa zabudowa
 │
 ├── presentation/
 │   ├── availability_report.py       ← AvailabilityReport: konsola, CSV, wykresy
@@ -155,125 +155,9 @@ Aplikacja nie zawiera żadnej logiki analizy — przycisk woła metodę fasady, 
 klasy, których używa `main.py`. Długie operacje dostają funkcję `progress`: w konsoli wypisuje
 ona komunikat, w aplikacji przesuwa pasek postępu.
 
-### Diagram klas
-
-```mermaid
-classDiagram
-    class Tab {
-        <<abstract>>
-        +title
-        +render()
-    }
-    Tab <|-- DataTab
-    Tab <|-- SceneBrowserTab
-    Tab <|-- TrendTab
-    Tab <|-- ChangesTab
-    SatelliteApp --> Tab : tworzy zakładki
-    Tab --> SatelliteProject : wywołuje
-    SatelliteProject --> AvailabilityChecker
-    SatelliteProject --> LocalCloudEstimator
-    SatelliteProject --> SceneLoader
-    SatelliteProject --> IndexTimeSeriesAnalyzer
-
-    class DataSource {
-        <<abstract>>
-        +name
-        +api_url
-        +search(area, start, end) list~Scene~
-    }
-    DataSource <|-- EarthSearchSource
-    DataSource <|-- CopernicusSource
-
-    class AvailabilityChecker {
-        +update(area, start, end)
-        +summarize(area, start, end, max_cloud) AvailabilitySummary
-    }
-    AvailabilityChecker --> DataSource : pobiera sceny
-    AvailabilityChecker --> SceneRepository : zapisuje / czyta
-    AvailabilityChecker ..> AvailabilitySummary : tworzy
-
-    class SceneRepository {
-        +save_scenes()
-        +get_scenes()
-        +daily_overview() DataFrame
-    }
-    SceneRepository ..> Scene
-
-    class AvailabilityReport {
-        +print_summary()
-        +save_csv()
-        +save_charts()
-    }
-    AvailabilityReport --> AvailabilitySummary
-
-    class AreaOfInterest {
-        +bbox
-        +rzeszow()$
-    }
-
-    class SceneLoader {
-        +load(scene, area) SceneRaster
-        +load_cloud_mask(scene, area) SceneRaster
-    }
-    SceneLoader --> DataSource : get_band_files()
-    SceneLoader ..> SceneRaster : tworzy
-
-    class SceneRaster {
-        +bands
-        +scl
-        +cloud_mask
-        +hidden_percent
-    }
-
-    class LocalCloudEstimator {
-        +run(area, ...)
-    }
-    LocalCloudEstimator --> SceneLoader
-    LocalCloudEstimator --> SceneRepository : zapisuje local_cloud_cover
-
-    class SceneImageExporter {
-        +save_true_color(raster)
-        +save_with_cloud_mask(raster)
-        +save_index_map(raster, index)
-    }
-    SceneImageExporter --> SceneRaster
-
-    class SpectralIndex {
-        <<abstract>>
-        +name
-        +band_a
-        +band_b
-        +compute(raster) ndarray
-    }
-    SpectralIndex <|-- NDVI
-    SpectralIndex <|-- NDBI
-    SpectralIndex <|-- NDWI
-
-    class IndexTimeSeriesAnalyzer {
-        +update(area, source, index, ...)
-        +series(area, source, index) IndexSeries
-    }
-    IndexTimeSeriesAnalyzer --> SceneLoader
-    IndexTimeSeriesAnalyzer --> SpectralIndex
-    IndexTimeSeriesAnalyzer --> SceneRepository : index_results
-    IndexReport --> IndexSeries
-
-    class SeasonCompositeBuilder {
-        +build(area, source, year) SeasonComposite
-    }
-    SeasonCompositeBuilder --> SceneLoader
-    class ChangeDetector {
-        +compare(before, after) ChangeResult
-    }
-    ChangeDetector --> BuiltUpClassifier
-    ChangeDetector ..> ChangeResult
-    SatelliteProject --> SeasonCompositeBuilder
-    SatelliteProject --> ChangeDetector
-```
-
 ---
 
-## Jak pobierane są dane (najczęstsze pytanie)
+## Jak pobierane są dane
 
 **Dane:** Sentinel-2, poziom **L2A** — zdjęcia z europejskiego programu Copernicus,
 już po korekcji atmosferycznej (wartości to odbicie światła od powierzchni Ziemi).
@@ -310,29 +194,6 @@ zdjęć satelitarnych. Oba źródła go obsługują, dlatego w kodzie różnią 
 **Duplikaty:** ta sama scena bywa przetwarzana przez ESA ponownie (np. `S2B_34UEA_20190507_0_L2A`
 … `_5_L2A`). Widok SQL `latest_scenes` zostawia tylko najnowszą wersję każdego zdjęcia.
 
-### Etap 2 — pobieranie pikseli (`acquisition/scene_loader.py`)
-
-1. Dla wybranej sceny pobieramy jej pełny opis:
-   `GET https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/<id>`.
-   W sekcji `assets` jest link do pliku każdego kanału oraz `scale` i `offset`.
-2. Przeliczamy prostokąt Rzeszowa ze stopni (WGS84) na metry w układzie zdjęcia (UTM 34N).
-3. Pliki to **Cloud-Optimized GeoTIFF**: obraz pocięty na bloki ze spisem na początku pliku.
-   `rasterio` czyta spis, a potem przez **HTTP Range** pobiera tylko bloki nad Rzeszowem —
-   zamiast ok. 100–200 MB na kanał ściągamy kilka MB. (Rzeszów to ~1,5% kafla.)
-4. Kanały 20 m (`swir16`, `scl`) przeliczamy na siatkę 10 m, żeby piksel `[i, j]`
-   oznaczał to samo miejsce w każdym kanale. Wycinek ma ok. 1380 × 1350 pikseli.
-5. Liczby z pliku zamieniamy na współczynnik odbicia: `odbicie = DN * scale + offset`.
-   Od 2022 r. ESA zapisuje dane z przesunięciem −0,1. Uwaga: Earth Search dla części scen
-   stosuje je już przy tworzeniu plików (flaga `earthsearch:boa_offset_applied`), choć
-   w metadanych kanału nadal widnieje −0,1. Odjęcie go drugi raz zaniżało wszystkie kanały
-   o 0,1 i dawało NDVI ≈ 1,0 — dlatego kod sprawdza tę flagę. Ponieważ metadane nie zawsze
-   są zgodne z plikiem (6 z 333 zdjęć), `ReflectanceCheck` sprawdza też same dane: jeśli
-   ponad 10% widocznych pikseli ma ujemne odbicie, offset odjęto dwa razy (+0,1); jeśli
-   nawet najciemniejszy 1% pikseli ma odbicie > 0,08, offsetu zabrakło (−0,1).
-   Kontrola używa kanału widzialnego (czerwony, zielony lub niebieski) — w podczerwieni
-   ta reguła nie działa, więc dla NDBI (swir16 + nir) `SceneLoader` dobiera kanał czerwony.
-6. Wynik zapisujemy w `data/cache/rzeszow/<id>.npz` — drugi raz nie pobieramy.
-
 ### Zachmurzenie nad samym miastem (`acquisition/local_cloud_estimator.py`)
 
 `eo:cloud_cover` z katalogu dotyczy całego kafla (~110 × 110 km). Kafel może być w 60% zachmurzony,
@@ -340,81 +201,3 @@ a nad Rzeszowem czyste niebo — i odwrotnie. Dlatego dla każdej sceny pobieram
 **SCL** (Scene Classification Layer, 20 m — każdy piksel ma klasę: chmura, cień, woda, roślinność,
 śnieg, brak danych…) i liczymy, jaki procent miasta jest niewidoczny (chmury, cienie, brak danych).
 Wynik trafia do kolumny `local_cloud_cover` i ma pierwszeństwo przed zachmurzeniem kafla.
-
-### Etap 3 — wskaźniki i sezonowość (`indices/`, `analysis/`)
-
-Wskaźnik to wzór liczony dla każdego piksela z dwóch kanałów: `(A − B) / (A + B)`, wynik od −1 do 1.
-
-| Wskaźnik | A | B | Co pokazuje |
-|---|---|---|---|
-| NDVI | nir (B08) | red (B04) | zieleń: las > 0,7, pola i trawa 0,3–0,6, beton 0–0,2, woda < 0 |
-| NDBI | swir16 (B11) | nir (B08) | zabudowę (> 0); uwaga: gołą ziemię po żniwach też |
-| NDWI | green (B03) | nir (B08) | wodę (> 0) |
-
-Szereg czasowy (`python main.py indeks`): dla każdej użytecznej sceny pobieramy tylko 2 kanały
-+ maskę w rozdzielczości 20 m (4× mniej danych), liczymy wskaźnik, odrzucamy piksele
-z chmurami, śniegiem i bez danych, i zapisujemy w tabeli `index_results` jedną liczbę — średnią.
-W wykresach pomijamy sceny, na których widać mniej niż 70% miasta (`MIN_VALID_PERCENT`);
-jeśli tego samego dnia są dwa zdjęcia, liczy się to, na którym widać więcej. Linia na wykresie
-w czasie to mediana miesięczna — odporna na pojedyncze nietypowe zdjęcia. Znane ograniczenie:
-zdjęcie z 17.11.2021 ma NDVI 0,21 (inne listopadowe ok. 0,49) — prawdopodobnie mgła lub
-zamglenie, którego maska SCL nie oznaczyła jako chmury.
-
-### Etap 4 — zmiany zabudowy (`analysis/season_composite.py`, `analysis/change_detector.py`)
-
-Na pojedynczym zdjęciu pole po żniwach wygląda jak beton. Dlatego dla każdego roku budujemy
-**obraz lata**: do 12 najmniej zachmurzonych zdjęć z maja–września (20 m) i dla każdego piksela
-zapamiętujemy **najwyższy NDVI z sezonu**, medianę NDWI, medianę kolorów i liczbę obserwacji.
-
-- **Zabudowa** = piksel, który ani razu się nie zazielenił (maks. NDVI < 0,45, `BUILT_UP_MAX_NDVI`)
-  i nie jest wodą (mediana NDWI ≤ 0); oceniamy tylko piksele widoczne ≥ 3 razy.
-- **Nowa zabudowa** = zabudowa w roku „po”, której nie było w roku „przed”; odosobnione
-  pojedyncze piksele są odrzucane jako szum. Piksel = 0,04 ha.
-- Ograniczenia: mieszane piksele (dom z ogrodem) często nie są uznane za zabudowę, więc wynik
-  to szacunek „trwale niezielonych powierzchni”, a nie dokładna powierzchnia budynków.
-
-### Wyjątki (`exceptions.py`)
-
-```
-SatelliteProjectError                  ← klasa bazowa: "przewidziany błąd projektu"
-├── InvalidAreaError                   ← zły prostokąt obszaru            (też ValueError)
-├── UnknownOptionError                 ← nieznany obszar/źródło/wskaźnik  (też ValueError)
-├── DataSourceError                    ← brak internetu, błąd serwera, uszkodzony plik
-│   └── PixelDownloadNotSupportedError ← źródło nie pozwala pobierać pikseli bez logowania
-├── MissingBandError                   ← brak potrzebnego kanału          (też LookupError)
-├── NoScenesError                      ← brak zdjęć do analizy
-└── IncompatibleDataError              ← dane nie pasują do siebie        (też ValueError)
-```
-
-| Gdzie | Co się dzieje |
-|---|---|
-| `data_source.py` → `_request()` | błędy biblioteki `requests` (brak sieci, HTTP 404/500) zamieniane na `DataSourceError` (`raise … from error`) |
-| `scene_loader.py` → `_read()` | błędy biblioteki `rasterio`/GDAL przy czytaniu pliku → `DataSourceError` |
-| pętle w `local_cloud_estimator.py`, `index_time_series.py`, `season_composite.py` | `except SatelliteProjectError` — błąd jednego zdjęcia jest zapisywany i pomijany, reszta liczy się dalej; błąd w kodzie (np. `TypeError`) NIE jest ukrywany |
-| `gui/tabs/tab.py` → `run_safely()` | błąd akcji przycisku → czytelny komunikat, reszta zakładki działa |
-| `gui/satellite_app.py` → `_render_safely()` | ostatnia linia obrony: błąd jednej zakładki nie psuje pozostałych |
-| `main.py` | przewidziany błąd → krótki komunikat i kod wyjścia 1 zamiast tracebacku |
-
----
-
-## Powiązanie z kartą przedmiotu
-
-| Karta | Realizacja w projekcie |
-|---|---|
-| TK01 — źródła i formaty danych | 2 źródła STAC; formaty GeoJSON, GeoTIFF, CSV |
-| TK02 — źródła lokalne, bazy danych | baza SQLite (tabele + widok), pliki CSV, cache .npz |
-| TK03 — źródła zdalne (serwisy, katalogi) | zapytania HTTP do katalogów STAC |
-| TK04 — analiza, filtrowanie, selekcja | usuwanie duplikatów, maska chmur SCL, odrzucanie zachmurzonych scen, statystyki, wskaźniki NDVI/NDBI/NDWI, szereg czasowy |
-| TK05 — prezentacja wyników | aplikacja webowa (Streamlit: HTML/JS w przeglądarce), wykresy, mapy wskaźników |
-| MEK01–MEK03 | obiektowy Python, automatyzacja całego procesu, wykresy |
-
----
-
-## Plan dalszych etapów
-
-- [x] Etap 1: pozyskanie listy scen, baza SQLite, dostępność zdjęć (analiza A)
-- [x] Etap 2: `SceneLoader` — pobieranie wycinka Rzeszowa (tylko potrzebne kanały) + maska chmur
-- [x] Etap 3: indeksy `NDVI`, `NDBI`, `NDWI` (klasa bazowa `SpectralIndex`) — sezonowość zieleni (B)
-- [x] Etap 4: `ChangeDetector` — rozrost zabudowy 2018 → 2026 (C), obraz lata z maksymalnym NDVI
-- [x] Etap 5: aplikacja z przyciskami (Streamlit) z suwakiem przed/po w HTML + JavaScript
-- [ ] Opcjonalnie: Zalew Rzeszowski — powierzchnia wody (NDWI); obszar jest już do wyboru w aplikacji
