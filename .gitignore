@@ -1,0 +1,15 @@
+# Pliki tymczasowe Pythona
+__pycache__/
+*.pyc
+.venv/
+
+# Pobrane wycinki zdjęć (~20 MB każdy) — aplikacja pobierze je ponownie, gdy będą potrzebne
+data/cache/
+
+# Wykresy i mapy — można je odtworzyć z bazy komendami z README
+output/*.png
+output/*.csv
+output/*.html
+
+# UWAGA: baza data/satelita.db i kompozyty data/composites/ SĄ w repozytorium,
+# żeby na innym komputerze nie liczyć wszystkiego od zera.
