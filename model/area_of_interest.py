@@ -32,7 +32,7 @@ class AreaOfInterest:
 
     @property
     def slug(self) -> str:
-        """Nazwa bez polskich znaków i spacji — do nazw folderów, np. 'Zalew Rzeszowski' -> 'zalew_rzeszowski'."""
+        """Nazwa bez polskich znaków i spacji — do nazw folderów, np. 'Rzeszów' -> 'rzeszow'."""
         ascii_name = unicodedata.normalize("NFKD", self.name.replace("ł", "l").replace("Ł", "L"))
         ascii_name = ascii_name.encode("ascii", "ignore").decode()
         return ascii_name.lower().replace(" ", "_")
@@ -49,14 +49,9 @@ class AreaOfInterest:
         return cls("Rzeszów", 21.90, 49.98, 22.09, 50.10)
 
     @classmethod
-    def zalew_rzeszowski(cls) -> "AreaOfInterest":
-        """Zalew Rzeszowski na Wisłoku — do analizy wody (NDWI)."""
-        return cls("Zalew Rzeszowski", 21.995, 50.010, 22.030, 50.030)
-
-    @classmethod
     def by_name(cls, name: str) -> "AreaOfInterest":
         """Wybór obszaru po nazwie z linii poleceń."""
-        areas = {"rzeszow": cls.rzeszow, "zalew": cls.zalew_rzeszowski}
+        areas = {"rzeszow": cls.rzeszow}
         if name not in areas:
             raise UnknownOptionError("obszar", name, areas)
         return areas[name]()

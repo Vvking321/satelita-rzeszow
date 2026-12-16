@@ -9,7 +9,7 @@ Punkt startowy projektu. Każda komenda to jeden etap analizy.
     python main.py mapa --index ndvi       # etap 3: mapa wskaźnika dla jednej sceny
     python main.py zmiany --przed 2018 --po 2026   # etap 4: nowa zabudowa (analiza C)
 
-Wspólne opcje: --area rzeszow|zalew, --source earth-search|copernicus,
+Wspólne opcje: --area rzeszow, --source earth-search|copernicus,
                --start RRRR-MM-DD, --end RRRR-MM-DD, --max-cloud 20
 """
 import argparse
@@ -145,7 +145,7 @@ COMMANDS = {
 # --- Argumenty ---------------------------------------------------------------
 def parse_arguments() -> argparse.Namespace:
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--area", default="rzeszow", help="obszar: rzeszow | zalew")
+    common.add_argument("--area", default="rzeszow", help="obszar: rzeszow")
     common.add_argument("--source", default="earth-search", choices=AVAILABLE_SOURCES)
     common.add_argument("--start", default=config.DEFAULT_START_DATE, help="RRRR-MM-DD")
     common.add_argument("--end", default=config.DEFAULT_END_DATE or date.today().isoformat())

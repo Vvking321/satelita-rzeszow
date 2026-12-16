@@ -53,7 +53,7 @@ python main.py zmiany --przed 2018 --po 2026   # nowa zabudowa
 python -m unittest discover tests         # testy (nie wymagają internetu)
 ```
 
-Wspólne opcje: `--area rzeszow|zalew`, `--source earth-search|copernicus`,
+Wspólne opcje: `--area rzeszow`, `--source earth-search|copernicus`,
 `--start`, `--end` (RRRR-MM-DD), `--max-cloud 20`.
 
 Analiza startuje od 1.04.2018 — wcześniej archiwum L2A jest niepełne

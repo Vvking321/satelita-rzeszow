@@ -12,7 +12,6 @@ from gui.tabs.tab import show_error
 from gui.tabs.trend_tab import TrendTab
 from model.area_of_interest import AreaOfInterest
 
-AREAS = {"Rzeszów": AreaOfInterest.rzeszow, "Zalew Rzeszowski": AreaOfInterest.zalew_rzeszowski}
 TABS = [DataTab, SceneBrowserTab, TrendTab, ChangesTab]
 
 
@@ -44,7 +43,8 @@ class SatelliteApp:
     def _sidebar() -> AreaOfInterest:
         with st.sidebar:
             st.header("Ustawienia")
-            area = AREAS[st.selectbox("Obszar", list(AREAS))]()
+            area = AreaOfInterest.rzeszow()
+            st.markdown(f"**Obszar:** {area.name}")
             st.caption(f"bbox: {area.bbox}")
             st.markdown(
                 "**Źródło danych:** Earth Search (archiwum Sentinel-2 na AWS), standard STAC\n\n"

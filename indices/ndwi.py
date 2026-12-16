@@ -6,7 +6,7 @@ class NDWI(SpectralIndex):
     Normalized Difference Water Index (wg McFeetersa) — wskaźnik wody.
 
     Woda odbija światło zielone, a niemal całkowicie pochłania bliską podczerwień.
-    Wartości dodatnie oznaczają wodę — przyda się do Zalewu Rzeszowskiego.
+    Wartości dodatnie oznaczają wodę (rzeka, stawy).
     """
 
     name = "NDWI"
@@ -15,7 +15,7 @@ class NDWI(SpectralIndex):
     value_guide = [
         ("poniżej −0,3", "roślinność, suchy ląd"),
         ("−0,3 – 0", "zabudowa, wilgotna gleba"),
-        ("powyżej 0", "woda (rzeka, zalew, stawy)"),
+        ("powyżej 0", "woda (rzeka, stawy, zbiorniki)"),
     ]
     band_a = "green"
     band_b = "nir"

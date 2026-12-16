@@ -153,7 +153,6 @@ class SceneLoaderTest(unittest.TestCase):
 class AreaSlugTest(unittest.TestCase):
     def test_slug(self):
         self.assertEqual(AreaOfInterest.rzeszow().slug, "rzeszow")
-        self.assertEqual(AreaOfInterest.zalew_rzeszowski().slug, "zalew_rzeszowski")
 
 
 if __name__ == "__main__":
